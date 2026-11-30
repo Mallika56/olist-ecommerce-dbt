@@ -6,6 +6,16 @@ models:
     columns:
       - name: delivery_bucket
         data_tests: [unique, not_null]
+      - name: orders
+        description: Delivered, reviewed orders in this delivery_bucket.
+      - name: pct_of_orders
+        description: This bucket's share of all delivered, reviewed orders.
+      - name: avg_review_score
+        description: Average review score (1-5) for orders in this bucket.
+      - name: pct_one_star
+        description: Share of this bucket's orders that got a 1-star review.
+      - name: pct_five_star
+        description: Share of this bucket's orders that got a 5-star review.
 
   - name: monthly_kpis
     description: Orders, revenue, AOV, new vs repeat orders, late-delivery rate and review score by purchase month.
@@ -14,13 +24,42 @@ models:
         data_tests: [unique, not_null]
       - name: is_complete_month
         description: FALSE for the sparse months at the start (2016) and end (Sep-Oct 2018) of the data.
+      - name: orders
+        description: All orders placed in the month, including canceled ones.
+      - name: completed_orders
+        description: Orders placed in the month that were not canceled.
+      - name: revenue
+        description: Sum of items_value for the month's non-canceled orders.
+      - name: avg_order_value
+        description: Average items_value across the month's non-canceled orders.
+      - name: customers
+        description: Distinct customers (by customer_unique_id) who ordered in the month.
+      - name: first_time_orders
+        description: Orders in the month that were each customer's first order ever.
+      - name: repeat_orders
+        description: Orders in the month that were not the customer's first order.
+      - name: late_delivery_pct
+        description: Share of the month's delivered orders that arrived after the promised date.
+      - name: avg_review_score
+        description: Average review score (1-5) for the month's orders with an answered survey.
 
   - name: seller_scorecard
     description: Sellers with 30+ orders, ranked by revenue and tiered (top performer / steady / at risk).
     columns:
       - name: seller_id
         data_tests: [unique, not_null]
+      - name: orders
+        description: Distinct orders this seller shipped at least one item for.
+      - name: revenue
+        description: Sum of item prices for this seller's items (excludes freight).
+      - name: late_rate
+        description: Share of the seller's delivered orders that arrived after the promised date.
+      - name: avg_review_score
+        description: Average review score (1-5) across this seller's orders.
+      - name: revenue_rank
+        description: This seller's rank by revenue among qualifying sellers (1 = highest).
       - name: tier
+        description: top performer (low late_rate, high review score), at risk (high late_rate or low review score), or steady otherwise.
         data_tests:
           - accepted_values:
               arguments:
@@ -28,18 +67,53 @@ models:
 
   - name: customer_cohorts
     description: Monthly acquisition cohorts and the share of each cohort that ordered again N months later.
+    columns:
+      - name: cohort_month
+        description: The month a cohort's customers placed their first order.
+      - name: cohort_customers
+        description: Number of distinct customers who first ordered in cohort_month.
+      - name: months_since_first
+        description: Months after cohort_month being measured (0 = the acquisition month itself).
+      - name: active_customers
+        description: Cohort customers who placed an order exactly months_since_first months after cohort_month.
+      - name: retention_pct
+        description: active_customers / cohort_customers for this cohort and months_since_first.
 
   - name: state_delivery_performance
     description: Delivery time, late rate, review score and freight burden by customer state (states with 100+ delivered orders).
     columns:
       - name: customer_state
         data_tests: [unique, not_null]
+      - name: delivered_orders
+        description: Delivered orders for customers in this state.
+      - name: avg_days_to_deliver
+        description: Average days from purchase to delivery for this state's delivered orders.
+      - name: late_pct
+        description: Share of this state's delivered orders that arrived after the promised date.
+      - name: avg_review_score
+        description: Average review score (1-5) for this state's delivered orders with an answered survey.
+      - name: freight_as_pct_of_items
+        description: This state's total freight as a percentage of its total items_value.
 
   - name: category_performance
     description: Revenue, freight burden, review score and late rate by product category (200+ items sold).
     columns:
       - name: category
         data_tests: [unique, not_null]
+      - name: items_sold
+        description: Item lines sold in this category.
+      - name: orders
+        description: Distinct orders containing at least one item in this category.
+      - name: revenue
+        description: Sum of item prices for this category (excludes freight).
+      - name: avg_item_price
+        description: Average item price within this category.
+      - name: freight_as_pct_of_price
+        description: This category's total freight as a percentage of its total item-price revenue.
+      - name: avg_review_score
+        description: Average review score (1-5) for orders containing this category.
+      - name: late_pct
+        description: Share of orders containing this category that were delivered late.
 
 exposures:
   - name: olist_ops_insights
