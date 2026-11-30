@@ -6,6 +6,16 @@ models:
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: item_count
+        description: Number of item lines on the order.
+      - name: distinct_products
+        description: Number of distinct products among the order's items.
+      - name: distinct_sellers
+        description: Number of distinct sellers among the order's items.
+      - name: items_value
+        description: Sum of item prices across the order's lines (excludes freight).
+      - name: freight_value
+        description: Sum of freight charged across the order's lines.
       - name: items_plus_freight
         description: items_value + freight_value; what the customer owed for the order's items before any payment-method interest.
 
@@ -14,8 +24,16 @@ models:
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: amount_paid
+        description: Sum of all payments on the order, including vouchers.
+      - name: payment_count
+        description: Number of payment rows (methods/installments) on the order.
       - name: primary_payment_type
         description: The payment method that covered the largest share of the order's total (ties broken by payment_number).
+      - name: max_installments
+        description: The most installments used by any single payment on the order.
+      - name: used_voucher
+        description: TRUE if any payment on the order was a voucher.
 
   - name: int_orders__delivery_metrics
     description: >
@@ -24,10 +42,20 @@ models:
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: is_delivered
+        description: TRUE when the order's status is "delivered" and it has a delivered_at timestamp.
+      - name: days_to_deliver
+        description: Days from purchase to delivery. NULL when not delivered.
+      - name: days_to_ship
+        description: Days from approval to shipment. NULL when not delivered.
+      - name: days_in_transit
+        description: Days from shipment to delivery. NULL when not delivered.
       - name: days_vs_estimate
         description: Delivered date minus promised date. Positive = late, negative = early.
       - name: is_late
         description: TRUE when delivered after the promised date; NULL when not delivered.
+      - name: delivery_bucket
+        description: Early/on-time/late band derived from days_vs_estimate (e.g. "1. 10+ days early" .. "7. 15+ days late"); NULL when not delivered.
 
 unit_tests:
   - name: delivery_metrics_classifies_early_on_time_late_and_undelivered
