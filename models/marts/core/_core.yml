@@ -27,16 +27,44 @@ models:
                 field: date_day
       - name: is_canceled
         description: Status is canceled or unavailable.
+      - name: item_count
+        description: Number of item lines on the order.
+      - name: distinct_sellers
+        description: Number of distinct sellers among the order's items.
       - name: items_value
         description: Sum of item prices (excludes freight).
+      - name: freight_value
+        description: Sum of freight charged across the order's items.
+      - name: items_plus_freight
+        description: items_value + freight_value; what the customer owed before any payment-method interest.
       - name: amount_paid
         description: Sum of all payments, including vouchers.
+      - name: primary_payment_type
+        description: The payment method that covered the largest share of the order's total.
+      - name: max_installments
+        description: The most installments used by any single payment on the order.
+      - name: used_voucher
+        description: TRUE if any payment on the order was a voucher.
+      - name: is_delivered
+        description: TRUE when the order's status is "delivered" and it has a delivered_at timestamp.
+      - name: days_to_deliver
+        description: Days from purchase to delivery. NULL when not delivered.
+      - name: days_to_ship
+        description: Days from approval to shipment. NULL when not delivered.
+      - name: days_in_transit
+        description: Days from shipment to delivery. NULL when not delivered.
+      - name: days_vs_estimate
+        description: Delivered date minus promised date. Positive = late, negative = early. NULL when not delivered.
       - name: is_late
         description: Delivered after the promised date. NULL if not delivered.
       - name: delivery_bucket
         description: Days early/late band used for the satisfaction analysis.
       - name: review_score
         description: 1-5 stars; NULL when the customer did not answer the survey.
+      - name: has_review
+        description: TRUE when the customer answered the satisfaction survey.
+      - name: review_has_comment
+        description: TRUE when the customer left a written comment with their review.
       - name: customer_order_number
         description: 1 for the customer's first order, 2 for the second, and so on.
         data_tests: [not_null]
@@ -64,6 +92,12 @@ models:
               arguments:
                 to: ref('dim_sellers')
                 field: seller_id
+      - name: is_canceled
+        description: Status is canceled or unavailable.
+      - name: freight_to_price_ratio
+        description: freight_value / item_price for the line. NULL when item_price is 0.
+      - name: is_same_state
+        description: TRUE when the seller and customer are in the same Brazilian state.
       - name: distance_km
         description: Haversine distance between seller and customer zip-code centroids. NULL when a zip has no coordinates.
 
@@ -72,14 +106,36 @@ models:
     columns:
       - name: customer_unique_id
         data_tests: [unique, not_null]
+      - name: order_count
+        description: Total orders placed by this person, including canceled ones.
+      - name: completed_order_count
+        description: Orders placed by this person that were not canceled.
+      - name: lifetime_items_value
+        description: Sum of items_value across this person's non-canceled orders.
       - name: is_repeat_customer
         description: More than one completed (not canceled) order.
+      - name: avg_review_score
+        description: Average review score (1-5) across this person's orders with an answered survey.
+      - name: days_since_last_order
+        description: Days between this person's most recent order and the analysis as_of_date.
 
   - name: dim_sellers
     description: One row per seller with lifetime performance (orders counted once per seller even with several items).
     columns:
       - name: seller_id
         data_tests: [unique, not_null]
+      - name: orders
+        description: Distinct orders this seller shipped at least one item for.
+      - name: items_sold
+        description: Total item lines sold by this seller.
+      - name: revenue
+        description: Sum of item prices for this seller's items (excludes freight).
+      - name: categories_sold
+        description: Number of distinct product categories this seller has sold.
+      - name: avg_review_score
+        description: Average review score (1-5) across this seller's orders.
+      - name: avg_days_to_deliver
+        description: Average days from purchase to delivery for this seller's orders.
       - name: late_rate
         description: Share of the seller's delivered orders that arrived after the promised date.
 
@@ -88,6 +144,8 @@ models:
     columns:
       - name: product_id
         data_tests: [unique, not_null]
+      - name: volume_cm3
+        description: length_cm * height_cm * width_cm, used to compare shipping volume across categories.
 
   - name: dim_dates
     description: One row per calendar day, Sep 2016 - Oct 2018.
