@@ -10,4 +10,4 @@ from {{ ref('fct_orders') }}
 where is_delivered
 group by customer_state
 having count(*) >= 100
-order by avg_days_to_deliver desc
+order by avg_days_to_deliver desc, customer_state
