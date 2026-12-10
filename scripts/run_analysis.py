@@ -105,7 +105,7 @@ def compute_headline_numbers(con: duckdb.DuckDBPyConnection, retention: pd.DataF
         {"month": str(m)[:7], "late_pct": float(lp), "avg_review": float(ar)}
         for m, lp, ar in peak.itertuples(index=False)
     ]
-    tiers = query(con, "select tier, count(*) n from analytics.seller_scorecard group by 1")
+    tiers = query(con, "select tier, count(*) n from analytics.seller_scorecard group by 1 order by 1")
     h["seller_tiers"] = dict(zip(tiers.tier, map(int, tiers.n)))
     return h
 

@@ -35,8 +35,8 @@
     }
   ],
   "seller_tiers": {
-    "steady": 419,
     "at risk": 89,
+    "steady": 419,
     "top performer": 126
   },
   "state_days_review_correlation": -0.57
