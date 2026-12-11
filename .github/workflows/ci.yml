@@ -9,9 +9,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -r requirements.txt
       - name: Lint with ruff
-        run: |
-          pip install ruff
-          ruff check .
+        run: ruff check .
       - name: Run Python unit tests
         run: pytest -q
       - name: Download and verify Olist data
