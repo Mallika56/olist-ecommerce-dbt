@@ -123,6 +123,7 @@ protects real revenue.
 
 ```bash
 pip install -r requirements.txt
+ruff check .                         # lint, same as CI
 pytest -q                            # Python unit tests, no network needed
 python scripts/download_data.py      # 9 CSVs (~126 MB), SHA-256 verified
 dbt build --profiles-dir .           # models + 81 data tests + 2 unit tests (~15 s)
