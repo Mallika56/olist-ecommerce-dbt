@@ -80,9 +80,9 @@ Every one of these would silently corrupt a naive analysis:
   checksum verification and mirror/Kaggle download paths (every network and subprocess call mocked),
   and `tests/test_run_analysis.py` for `scripts/run_analysis.py`'s mart queries, headline numbers and
   charts, against an in-memory DuckDB fixture (no real dbt build needed).
-* **CI:** GitHub Actions installs dependencies, runs the pytest suite, downloads the data, verifies
-  SHA-256 checksums, runs `dbt build`, generates the docs site (uploaded as an artifact), and
-  re-runs the analysis on every push.
+* **CI:** GitHub Actions installs dependencies, lints with `ruff`, runs the pytest suite, downloads
+  the data, verifies SHA-256 checksums, runs `dbt build`, generates the docs site (uploaded as an
+  artifact), and re-runs the analysis on every push.
 
 ## Results
 
