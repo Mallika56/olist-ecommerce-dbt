@@ -106,6 +106,10 @@ models:
     columns:
       - name: customer_unique_id
         data_tests: [unique, not_null]
+      - name: first_order_date
+        description: purchase_date of this person's earliest order (including canceled ones).
+      - name: last_order_date
+        description: purchase_date of this person's most recent order (including canceled ones).
       - name: order_count
         description: Total orders placed by this person, including canceled ones.
       - name: completed_order_count
@@ -132,6 +136,10 @@ models:
         description: Sum of item prices for this seller's items (excludes freight).
       - name: categories_sold
         description: Number of distinct product categories this seller has sold.
+      - name: first_sale_date
+        description: purchased_at date of this seller's earliest item line sold (canceled orders excluded).
+      - name: last_sale_date
+        description: purchased_at date of this seller's most recent item line sold (canceled orders excluded).
       - name: avg_review_score
         description: Average review score (1-5) across this seller's orders.
       - name: avg_days_to_deliver
@@ -152,3 +160,19 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+      - name: year
+        description: Calendar year of date_day.
+      - name: month
+        description: Calendar month of date_day (1-12).
+      - name: month_start
+        description: The first day of date_day's calendar month.
+      - name: year_month
+        description: date_day formatted as "YYYY-MM", for grouping and chart axes.
+      - name: quarter
+        description: Calendar quarter of date_day (1-4).
+      - name: iso_day_of_week
+        description: ISO day of week for date_day (1 = Monday, 7 = Sunday).
+      - name: day_name
+        description: Full weekday name of date_day (e.g. "Monday").
+      - name: is_weekend
+        description: TRUE when date_day is a Saturday or Sunday (iso_day_of_week >= 6).
